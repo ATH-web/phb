@@ -22,7 +22,7 @@ const OG_IMAGE = '/assets/og-image.jpg';
 const THEME_COLOR = '#F7F5EF';
 
 // path : URL publique (Cloudflare Pages sert contact.html à l'adresse /contact)
-// en : version anglaise de la page (dossier public/en/), reliée à la page française par des balises hreflang
+// en / pt : versions anglaise (public/en/) et portugaise (public/pt/) de la page, reliées entre elles par des balises hreflang
 // Titres : « [Nom de la page] – PHB70 » ; descriptions : 140 à 160 caractères (vérifié en fin de script)
 const PAGES = [
   {
@@ -41,6 +41,14 @@ const PAGES = [
         'PHB70 designs and manufactures bespoke furniture and interiors for luxury hotels, restaurants and residences, from technical design through to delivery.',
       jsonLd: true,
     },
+    pt: {
+      file: 'pt/index.html',
+      path: '/pt/',
+      title: 'PHB70 – Global Design & Communication',
+      description:
+        'A PHB70 concebe mobiliário e interiores por medida para a hotelaria, a restauração e o imobiliário de prestígio, do estudo técnico até à entrega final.',
+      jsonLd: true,
+    },
   },
   {
     file: 'equipe.html',
@@ -54,6 +62,13 @@ const PAGES = [
       title: 'Our team – PHB70',
       description:
         'Meet the PHB70 team: founder Philippe Boccara, our project managers and our interior architect, who follow your bespoke furniture from start to finish.',
+    },
+    pt: {
+      file: 'pt/equipa.html',
+      path: '/pt/equipa',
+      title: 'A nossa equipa – PHB70',
+      description:
+        'Conheça a equipa PHB70: Philippe Boccara, fundador, os nossos gestores de projeto e a nossa arquiteta de interiores, que acompanham o seu mobiliário por medida.',
     },
   },
   {
@@ -69,6 +84,13 @@ const PAGES = [
       description:
         'Feasibility, prototype, production, inspection and delivery: the four steps PHB70 follows to design and manufacture your own bespoke furniture.',
     },
+    pt: {
+      file: 'pt/metodo.html',
+      path: '/pt/metodo',
+      title: 'O nosso método – PHB70',
+      description:
+        'Viabilidade, protótipo, produção, controlo e entrega: as quatro etapas da PHB70 para conceber e fabricar o seu mobiliário por medida, com um só interlocutor.',
+    },
   },
   {
     file: 'realisations.html',
@@ -82,6 +104,13 @@ const PAGES = [
       title: 'Projects – PHB70',
       description:
         'Leaf through PHB70’s projects: bespoke furniture designed and manufactured for luxury hotels, restaurants and private residences around the world.',
+    },
+    pt: {
+      file: 'pt/projetos.html',
+      path: '/pt/projetos',
+      title: 'Projetos – PHB70',
+      description:
+        'Folheie os livros de projetos da PHB70: mobiliário por medida concebido e fabricado para hotéis, restaurantes e residências privadas de prestígio.',
     },
   },
   {
@@ -97,6 +126,13 @@ const PAGES = [
       description:
         'Dimensions, wood species, fabrics and finishes: discover one-of-a-kind pieces designed and made by PHB70 to match each client’s wishes and spaces.',
     },
+    pt: {
+      file: 'pt/por-medida.html',
+      path: '/pt/por-medida',
+      title: 'Por medida – PHB70',
+      description:
+        'Dimensões, madeiras, tecidos e acabamentos: descubra peças únicas desenhadas e fabricadas pela PHB70 de acordo com os desejos de cada cliente.',
+    },
   },
   {
     file: 'contact.html',
@@ -110,6 +146,13 @@ const PAGES = [
       title: 'Contact us – PHB70',
       description:
         'A hotel, restaurant or residential project? Write to PHB70 to discuss your bespoke furniture with our team. We will get back to you within 48 hours.',
+    },
+    pt: {
+      file: 'pt/contacto.html',
+      path: '/pt/contacto',
+      title: 'Contacto – PHB70',
+      description:
+        'Um projeto de hotel, restaurante ou residência? Escreva à PHB70 para estudarmos o seu mobiliário por medida. Respondemos no prazo de 48 horas.',
     },
   },
   {
@@ -125,6 +168,13 @@ const PAGES = [
       description:
         'Legal notice of the PHB70 website: information about the publisher, the publication director, the website host and the intellectual property of content.',
     },
+    pt: {
+      file: 'pt/aviso-legal.html',
+      path: '/pt/aviso-legal',
+      title: 'Aviso legal – PHB70',
+      description:
+        'Aviso legal do site PHB70: informações sobre o editor, o diretor da publicação, o fornecedor de alojamento do site e a propriedade intelectual dos conteúdos.',
+    },
   },
   {
     file: 'confidentialite.html',
@@ -138,6 +188,13 @@ const PAGES = [
       title: 'Privacy policy – PHB70',
       description:
         'How PHB70 processes the personal data sent through its website and contact form: purposes, recipients, retention periods and how to exercise your rights.',
+    },
+    pt: {
+      file: 'pt/privacidade.html',
+      path: '/pt/privacidade',
+      title: 'Política de privacidade – PHB70',
+      description:
+        'Como a PHB70 trata os dados pessoais enviados através do seu site e do formulário de contacto: finalidades, destinatários, prazos de conservação e direitos.',
     },
   },
 ];
@@ -160,20 +217,21 @@ const today = new Date().toISOString().slice(0, 10);
 const abs = (p) => SITE_URL.replace(/\/$/, '') + p;
 const attr = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
-// Chaque page existe en français et en anglais : on aplatit la liste
-const VERSIONS = PAGES.flatMap((p) => [
-  { ...p, lang: 'fr', fr: p, en: p.en },
-  ...(p.en ? [{ ...p.en, lang: 'en', fr: p, en: p.en }] : []),
-]);
+// Chaque page existe en français, en anglais et en portugais : on aplatit la liste
+const LOCALES = { fr: 'fr_FR', en: 'en_US', pt: 'pt_PT' };
+const HREFLANG = { fr: 'fr', en: 'en', pt: 'pt' };
+const VERSIONS = PAGES.flatMap((p) => {
+  const group = { fr: p, en: p.en, pt: p.pt };
+  return Object.entries(group)
+    .filter(([, v]) => v)
+    .map(([lang, v]) => ({ ...v, lang, group }));
+});
 
-const alternates = (v) =>
-  v.en
-    ? [
-        ['fr', v.fr.path],
-        ['en', v.en.path],
-        ['x-default', v.fr.path],
-      ]
-    : [];
+const alternates = (v) => {
+  const langs = Object.entries(v.group).filter(([, x]) => x);
+  if (langs.length < 2) return [];
+  return [...langs.map(([l, x]) => [HREFLANG[l], x.path]), ['x-default', v.group.fr.path]];
+};
 
 // sitemap.xml (avec les versions linguistiques de chaque page)
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
@@ -252,7 +310,7 @@ const jsonLd = (v) => {
     '@id': abs('/#website'),
     name: 'PHB70',
     url: abs('/'),
-    inLanguage: v.lang === 'en' ? 'en' : 'fr-FR',
+    inLanguage: { fr: 'fr-FR', en: 'en', pt: 'pt-PT' }[v.lang],
     publisher: { '@id': abs('/#organization') },
   };
   const json = JSON.stringify({ '@context': 'https://schema.org', '@graph': [site, org] }, null, 2)
@@ -273,8 +331,10 @@ for (const v of VERSIONS) {
     `<link rel="canonical" href="${abs(v.path)}">`,
     ...alternates(v).map(([l, h]) => `<link rel="alternate" hreflang="${l}" href="${abs(h)}">`),
     '<meta property="og:type" content="website">',
-    `<meta property="og:locale" content="${v.lang === 'en' ? 'en_US' : 'fr_FR'}">`,
-    ...(v.en ? [`<meta property="og:locale:alternate" content="${v.lang === 'en' ? 'fr_FR' : 'en_US'}">`] : []),
+    `<meta property="og:locale" content="${LOCALES[v.lang]}">`,
+    ...Object.keys(v.group)
+      .filter((l) => l !== v.lang && v.group[l])
+      .map((l) => `<meta property="og:locale:alternate" content="${LOCALES[l]}">`),
     '<meta property="og:site_name" content="PHB70">',
     `<meta property="og:title" content="${attr(v.title)}">`,
     `<meta property="og:description" content="${attr(v.description)}">`,
@@ -303,7 +363,7 @@ const icons = [
   '<!-- ICONS:end -->',
 ].join('\n  ');
 const OLD_ICONS = /<link rel="icon" type="image\/png" sizes="32x32" href="\/assets\/favicon-32\.png">\s*<link rel="apple-touch-icon" href="\/assets\/favicon-180\.png">/;
-const htmlFiles = ['', 'en/'].flatMap((d) =>
+const htmlFiles = ['', 'en/', 'pt/'].flatMap((d) =>
   readdirSync(join(root, d)).filter((f) => f.endsWith('.html')).map((f) => d + f)
 );
 for (const f of htmlFiles) {
