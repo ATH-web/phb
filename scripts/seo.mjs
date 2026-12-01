@@ -1,135 +1,157 @@
 // Générateur SEO du site PHB70 — à lancer avec : node scripts/seo.mjs
 //
 // C'est le SEUL endroit où figure l'URL de base du site. Le script :
-//   - génère public/sitemap.xml et public/robots.txt ;
+//   - génère public/sitemap.xml, public/robots.txt et public/site.webmanifest ;
 //   - réécrit, dans chaque page, le bloc compris entre <!-- SEO:start --> et <!-- SEO:end -->
-//     (description, canonical, Open Graph) à partir de la liste PAGES ci-dessous, ainsi que le <title>.
+//     (description, canonical, hreflang, Open Graph, Twitter, JSON-LD) à partir de la liste PAGES
+//     ci-dessous, ainsi que le <title> ;
+//   - réécrit, dans TOUTES les pages (404 comprises), le bloc <!-- ICONS:start --> … <!-- ICONS:end -->
+//     (theme-color, favicons, manifeste).
 // Après avoir changé SITE_URL ou un titre / une description, relancer le script.
 
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 export const SITE_URL = 'https://www.phb70.com';
 
-// Image de partage par défaut (réseaux sociaux, messageries)
+// Image de partage par défaut (réseaux sociaux, messageries) — 1200 × 630
 const OG_IMAGE = '/assets/og-image.jpg';
+
+// Couleur de la barre du navigateur sur mobile = fond crème du site (style.css)
+const THEME_COLOR = '#F7F5EF';
 
 // path : URL publique (Cloudflare Pages sert contact.html à l'adresse /contact)
 // en : version anglaise de la page (dossier public/en/), reliée à la page française par des balises hreflang
+// Titres : « [Nom de la page] – PHB70 » ; descriptions : 140 à 160 caractères (vérifié en fin de script)
 const PAGES = [
   {
     file: 'index.html',
     path: '/',
-    title: 'PHB70 — Mobilier sur mesure pour l’hôtellerie de prestige',
+    title: 'PHB70 – Global Design & Communication',
     description:
-      'PHB70 conçoit et fait fabriquer du mobilier sur mesure pour hôtels, restaurants et résidences de prestige, de l’étude technique à la livraison.',
+      'PHB70 conçoit mobilier et aménagements sur mesure pour l’hôtellerie, la restauration et l’immobilier de prestige, de l’étude technique à la livraison.',
+    jsonLd: true,
     en: {
       file: 'en/index.html',
       path: '/en/',
-      title: 'PHB70 — Bespoke furniture for luxury hospitality',
+      // Même titre que la page française : c'est la signature de la marque, déjà en anglais
+      title: 'PHB70 – Global Design & Communication',
       description:
-        'PHB70 designs and manufactures bespoke furniture for hotels, restaurants and luxury residences, from technical design to delivery.',
+        'PHB70 designs and manufactures bespoke furniture and interiors for luxury hotels, restaurants and residences, from technical design through to delivery.',
+      jsonLd: true,
     },
   },
   {
     file: 'equipe.html',
     path: '/equipe',
-    title: 'Notre équipe — Designers et chefs de projet | PHB70',
+    title: 'Notre équipe – PHB70',
     description:
       'Rencontrez l’équipe PHB70 : Philippe Boccara, fondateur, nos chefs de projet et notre architecte d’intérieur, qui suivent votre mobilier sur mesure.',
     en: {
       file: 'en/team.html',
       path: '/en/team',
-      title: 'Our team — Designers and project managers | PHB70',
+      title: 'Our team – PHB70',
       description:
-        'Meet the PHB70 team: founder Philippe Boccara, our project managers and our interior architect, who follow your bespoke furniture through.',
+        'Meet the PHB70 team: founder Philippe Boccara, our project managers and our interior architect, who follow your bespoke furniture from start to finish.',
     },
   },
   {
     file: 'methode.html',
     path: '/methode',
-    title: 'Notre méthode : du premier croquis à la livraison | PHB70',
+    title: 'Notre méthode – PHB70',
     description:
       'Faisabilité, prototype, production, contrôle et livraison : les quatre étapes de PHB70 pour concevoir et fabriquer votre mobilier sur mesure.',
     en: {
       file: 'en/method.html',
       path: '/en/method',
-      title: 'Our method: from first sketch to delivery | PHB70',
+      title: 'Our method – PHB70',
       description:
-        'Feasibility, prototype, production, inspection and delivery: the four steps PHB70 follows to design and manufacture your bespoke furniture.',
+        'Feasibility, prototype, production, inspection and delivery: the four steps PHB70 follows to design and manufacture your own bespoke furniture.',
     },
   },
   {
     file: 'realisations.html',
     path: '/realisations',
-    title: 'Réalisations — Hôtels, restaurants et résidences | PHB70',
+    title: 'Réalisations – PHB70',
     description:
       'Feuilletez les réalisations de PHB70 : mobilier sur mesure conçu et fabriqué pour des hôtels, des restaurants et des résidences de prestige.',
     en: {
       file: 'en/projects.html',
       path: '/en/projects',
-      title: 'Projects — Hotels, restaurants and residences | PHB70',
+      title: 'Projects – PHB70',
       description:
-        'Leaf through PHB70’s projects: bespoke furniture designed and manufactured for hotels, restaurants and luxury residences.',
+        'Leaf through PHB70’s projects: bespoke furniture designed and manufactured for luxury hotels, restaurants and private residences around the world.',
     },
   },
   {
     file: 'sur-mesure.html',
     path: '/sur-mesure',
-    title: 'Sur mesure : des pièces uniques à vos dimensions | PHB70',
+    title: 'Sur mesure – PHB70',
     description:
       'Dimensions, essences de bois, tissus, finitions : découvrez des pièces uniques dessinées et fabriquées par PHB70 selon les envies de chaque client.',
     en: {
       file: 'en/bespoke.html',
       path: '/en/bespoke',
-      title: 'Bespoke: one-of-a-kind pieces made to measure | PHB70',
+      title: 'Bespoke – PHB70',
       description:
-        'Dimensions, wood species, fabrics, finishes: discover one-of-a-kind pieces designed and made by PHB70 to each client’s wishes.',
+        'Dimensions, wood species, fabrics and finishes: discover one-of-a-kind pieces designed and made by PHB70 to match each client’s wishes and spaces.',
     },
   },
   {
     file: 'contact.html',
     path: '/contact',
-    title: 'Contact — Parlons de votre projet de mobilier | PHB70',
+    title: 'Contact – PHB70',
     description:
       'Un projet d’hôtel, de restaurant ou de résidence ? Écrivez à PHB70 pour étudier votre mobilier sur mesure. Nous vous répondons sous 48 heures.',
     en: {
       file: 'en/contact.html',
       path: '/en/contact',
-      title: 'Contact — Let’s talk about your furniture project | PHB70',
+      title: 'Contact us – PHB70',
       description:
-        'A hotel, restaurant or residential project? Write to PHB70 to discuss your bespoke furniture. We reply within 48 hours.',
+        'A hotel, restaurant or residential project? Write to PHB70 to discuss your bespoke furniture with our team. We will get back to you within 48 hours.',
     },
   },
   {
     file: 'mentions-legales.html',
     path: '/mentions-legales',
-    title: 'Mentions légales du site PHB70 — Mobilier sur mesure',
+    title: 'Mentions légales – PHB70',
     description:
       'Mentions légales du site PHB70 : informations sur l’éditeur, le directeur de la publication, l’hébergeur du site et la propriété intellectuelle des contenus.',
     en: {
       file: 'en/legal-notice.html',
       path: '/en/legal-notice',
-      title: 'Legal notice — PHB70 bespoke furniture',
+      title: 'Legal notice – PHB70',
       description:
-        'Legal notice of the PHB70 website: information about the publisher, the publication director, the website host and intellectual property.',
+        'Legal notice of the PHB70 website: information about the publisher, the publication director, the website host and the intellectual property of content.',
     },
   },
   {
     file: 'confidentialite.html',
     path: '/confidentialite',
-    title: 'Politique de confidentialité et données personnelles — PHB70',
+    title: 'Politique de confidentialité – PHB70',
     description:
       'Comment PHB70 traite les données personnelles transmises via son site et son formulaire de contact : finalités, destinataires, durées et droits.',
     en: {
       file: 'en/privacy.html',
       path: '/en/privacy',
-      title: 'Privacy policy and personal data — PHB70',
+      title: 'Privacy policy – PHB70',
       description:
-        'How PHB70 processes personal data sent through its website and contact form: purposes, recipients, retention periods and your rights.',
+        'How PHB70 processes the personal data sent through its website and contact form: purposes, recipients, retention periods and how to exercise your rights.',
     },
   },
+];
+
+// Données structurées (page d'accueil) : uniquement des informations publiées sur le site
+// (pied de page « Nos agences » et mentions légales). Aucun réseau social n'y figure pour l'instant :
+// pour en ajouter, renseigner SAME_AS avec les URL des profils officiels.
+const SAME_AS = [];
+const CONTACT_EMAIL = 'laure.phb70@gmail.com';
+const OFFICES = [
+  { name: 'PHB70 Paris', street: '53 bis rue de Passy', postalCode: '75016', city: 'Paris', country: 'FR', tel: '+33682840308' },
+  { name: 'PHB70 New York', street: '40 East 94th Street', postalCode: '10128', city: 'New York', region: 'NY', country: 'US', tel: '+19173014228' },
+  { name: 'PHB70 Luxembourg', street: '4 place de Paris', postalCode: 'L-2314', city: 'Luxembourg', country: 'LU', tel: '+3522021182203' },
+  { name: 'PHB70 Portugal', street: '14 avenida 20 de Maio', postalCode: '4590-182', city: 'Paços de Ferreira', country: 'PT', tel: '+351910302959' },
 ];
 
 // Dossier publié par Cloudflare Pages (Build output directory = public)
@@ -169,6 +191,77 @@ writeFileSync(join(root, 'sitemap.xml'), sitemap);
 // robots.txt
 writeFileSync(join(root, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${abs('/sitemap.xml')}\n`);
 
+// site.webmanifest (icônes Android / écran d'accueil)
+writeFileSync(
+  join(root, 'site.webmanifest'),
+  JSON.stringify(
+    {
+      name: 'PHB70',
+      short_name: 'PHB70',
+      lang: 'fr',
+      start_url: '/',
+      display: 'browser',
+      background_color: THEME_COLOR,
+      theme_color: THEME_COLOR,
+      icons: [
+        { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+        { src: '/icon-512.png', sizes: '512x512', type: 'image/png' },
+      ],
+    },
+    null,
+    2
+  ) + '\n'
+);
+
+// JSON-LD WebSite + Organization
+const jsonLd = (v) => {
+  const org = {
+    '@type': 'Organization',
+    '@id': abs('/#organization'),
+    name: 'PHB70',
+    legalName: 'PHB 70',
+    url: abs('/'),
+    logo: abs('/icon-512.png'),
+    image: abs(OG_IMAGE),
+    telephone: OFFICES[0].tel,
+    email: CONTACT_EMAIL,
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: '6 boulevard des Grands Horizons, Villa Jaye',
+      postalCode: '83120',
+      addressLocality: 'Sainte-Maxime',
+      addressCountry: 'FR',
+    },
+    location: OFFICES.map((o) => ({
+      '@type': 'Place',
+      name: o.name,
+      telephone: o.tel,
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: o.street,
+        postalCode: o.postalCode,
+        addressLocality: o.city,
+        ...(o.region ? { addressRegion: o.region } : {}),
+        addressCountry: o.country,
+      },
+    })),
+    ...(SAME_AS.length ? { sameAs: SAME_AS } : {}),
+  };
+  const site = {
+    '@type': 'WebSite',
+    '@id': abs('/#website'),
+    name: 'PHB70',
+    url: abs('/'),
+    inLanguage: v.lang === 'en' ? 'en' : 'fr-FR',
+    publisher: { '@id': abs('/#organization') },
+  };
+  const json = JSON.stringify({ '@context': 'https://schema.org', '@graph': [site, org] }, null, 2)
+    .replace(/</g, '\\u003c')
+    .split('\n')
+    .join('\n  ');
+  return `<script type="application/ld+json">\n  ${json}\n  </script>`;
+};
+
 // Balises <head> de chaque page (seulement si la page contient les marqueurs SEO)
 for (const v of VERSIONS) {
   const file = join(root, v.file);
@@ -187,6 +280,10 @@ for (const v of VERSIONS) {
     `<meta property="og:description" content="${attr(v.description)}">`,
     `<meta property="og:url" content="${abs(v.path)}">`,
     `<meta property="og:image" content="${abs(OG_IMAGE)}">`,
+    '<meta property="og:image:width" content="1200">',
+    '<meta property="og:image:height" content="630">',
+    '<meta name="twitter:card" content="summary_large_image">',
+    ...(v.jsonLd ? [jsonLd(v)] : []),
     '<!-- SEO:end -->',
   ].join('\n  ');
   html = html
@@ -195,5 +292,41 @@ for (const v of VERSIONS) {
   writeFileSync(file, html);
 }
 
-console.log(`sitemap.xml et robots.txt générés pour ${SITE_URL} (${VERSIONS.length} pages)`);
-for (const v of VERSIONS) console.log(`  ${v.path.padEnd(18)} titre ${v.title.length} car. · description ${v.description.length} car.`);
+// Favicons, manifeste et theme-color sur toutes les pages HTML (404 comprises)
+const icons = [
+  '<!-- ICONS:start -->',
+  `<meta name="theme-color" content="${THEME_COLOR}">`,
+  '<link rel="icon" href="/favicon.ico" sizes="32x32">',
+  '<link rel="icon" href="/favicon.svg" type="image/svg+xml">',
+  '<link rel="apple-touch-icon" href="/apple-touch-icon.png">',
+  '<link rel="manifest" href="/site.webmanifest">',
+  '<!-- ICONS:end -->',
+].join('\n  ');
+const OLD_ICONS = /<link rel="icon" type="image\/png" sizes="32x32" href="\/assets\/favicon-32\.png">\s*<link rel="apple-touch-icon" href="\/assets\/favicon-180\.png">/;
+const htmlFiles = ['', 'en/'].flatMap((d) =>
+  readdirSync(join(root, d)).filter((f) => f.endsWith('.html')).map((f) => d + f)
+);
+for (const f of htmlFiles) {
+  const file = join(root, f);
+  let html = readFileSync(file, 'utf8');
+  if (html.includes('<!-- ICONS:start -->')) html = html.replace(/<!-- ICONS:start -->[\s\S]*?<!-- ICONS:end -->/, icons);
+  else if (OLD_ICONS.test(html)) html = html.replace(OLD_ICONS, icons);
+  else html = html.replace(/(\n\s*)<\/head>/, `$1  ${icons}$1</head>`);
+  writeFileSync(file, html);
+}
+
+// Contrôles : longueur des descriptions, doublons de titres et de descriptions
+console.log(`sitemap.xml, robots.txt et site.webmanifest générés pour ${SITE_URL} (${VERSIONS.length} pages)`);
+let ok = true;
+for (const v of VERSIONS) {
+  const n = v.description.length;
+  const warn = n < 140 || n > 160 ? '  ⚠ description hors 140-160' : '';
+  if (warn) ok = false;
+  console.log(`  ${v.path.padEnd(18)} titre ${String(v.title.length).padStart(2)} car. · description ${n} car.${warn}`);
+}
+for (const key of ['title', 'description']) {
+  const seen = new Map();
+  for (const v of VERSIONS) seen.set(v[key], [...(seen.get(v[key]) || []), v.path]);
+  for (const [val, paths] of seen) if (paths.length > 1) console.log(`  ⚠ ${key} identique sur ${paths.join(', ')} : ${val}`);
+}
+if (!ok) process.exitCode = 1;
