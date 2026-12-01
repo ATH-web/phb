@@ -4,7 +4,7 @@
   // ===== Liste des projets =====
   // categorie : "hotellerie", "restauration" ou "immobilier"
   // lieu : facultatif (laisser '' s'il n'est pas connu)
-  // en : facultatif, textes de la version anglaise (titre, etiquette, texte) qui remplacent les textes français.
+  // en / pt : facultatifs, textes des versions anglaise et portugaise (titre, etiquette, texte) qui remplacent les textes français.
   // images : une entrée par page du livre.
   //   - 'photo.jpg'               → une photo seule sur la page
   //   - ['photo1.jpg', 'photo2.jpg'] → deux photos l'une au-dessus de l'autre (idéal pour les photos en largeur)
@@ -25,6 +25,10 @@
       en: {
         etiquette: 'High-end furniture',
         texte: 'Deeply rooted in the craft traditions that inspired the great Mexican modernist designers of the 20th century.',
+      },
+      pt: {
+        etiquette: 'Mobiliário de alta gama',
+        texte: 'Profundamente enraizado nas tradições artesanais que inspiraram os grandes designers modernistas mexicanos do século XX.',
       },
       texte: 'Profondément ancrés dans les traditions artisanales qui ont inspiré le travail des plus grands designers modernistes mexicains du XXe siècle.',
       couverture: '/assets/realisations/luteca/couverture.jpg',
@@ -47,6 +51,7 @@
       lieu: '',
       categorie: 'hotellerie',
       en: { texte: 'A hotel designed like a series of Parisian apartments, with design pieces and eclectic furniture.' },
+      pt: { texte: 'Um hotel concebido como uma série de apartamentos parisienses, com peças de design e mobiliário eclético.' },
       texte: 'Projet d’hôtel conçu comme des appartements parisiens, avec des pièces de design et un mobilier éclectique.',
       couverture: '/assets/realisations/norman/05.jpg',
       images: [
@@ -69,6 +74,7 @@
       lieu: '',
       categorie: 'immobilier',
       en: { texte: 'VF ARCHITECTURE entrusts us with furnishing its luxury residential projects. From the choice of materials to the design of bespoke furniture, we compose interiors in tune with the architecture of each house.' },
+      pt: { texte: 'A VF ARCHITECTURE confia-nos o mobiliário dos seus projetos de residências de prestígio. Da escolha dos materiais à conceção de mobiliário por medida, compomos interiores em harmonia com a arquitetura de cada casa.' },
       texte: 'VF ARCHITECTURE nous fait confiance pour l’ameublement de ses projets de résidences de prestige. Du choix des matières à la conception de mobilier sur mesure, nous composons des intérieurs en accord avec l’architecture de chaque maison.',
       couverture: '/assets/realisations/vf-architecture/couverture.jpg', // photo de couverture (n'apparaît pas dans le livre)
       images: [
@@ -87,6 +93,7 @@
       lieu: '',
       categorie: 'immobilier',
       en: { texte: 'Bespoke furnishing for a contemporary villa in Sainte-Maxime.' },
+      pt: { texte: 'Projeto de mobiliário por medida para uma moradia contemporânea em Sainte-Maxime.' },
       texte: 'Projet d’ameublement sur mesure pour une villa contemporaine à Sainte-Maxime.',
       couverture: '/assets/realisations/projet-5/01.jpg',
       images: [
@@ -107,6 +114,7 @@
       lieu: '',
       categorie: 'hotellerie',
       en: { texte: 'A project conceived by Philippe Starck, who entrusted us with all of the bespoke furniture and joinery.' },
+      pt: { texte: 'Um projeto idealizado por Philippe Starck, que nos confiou a realização de todo o mobiliário por medida e da carpintaria.' },
       texte: 'Projet imaginé par Philippe Starck, qui nous a confié la réalisation de l’ensemble du mobilier sur mesure et de la menuiserie.',
       couverture: '/assets/realisations/maison-heller/couverture.jpg',
       images: [
@@ -123,6 +131,7 @@
     {
       titre: 'Le mobilier',
       en: { titre: 'The furniture' },
+      pt: { titre: 'O mobiliário' },
       lieu: '',
       categorie: 'restauration',
       texte: '', // pas de texte d'introduction
@@ -136,11 +145,17 @@
     },
   ];
 
-  // Version anglaise du site (/en/) : textes du champ "en" de chaque projet, s'ils existent
-  const EN = document.documentElement.lang === 'en';
-  if (EN) PROJETS.forEach((p) => Object.assign(p, p.en));
+  // Versions anglaise (/en/) et portugaise (/pt/) : textes du champ "en" ou "pt" de chaque projet, s'ils existent
+  const LANG = document.documentElement.lang.slice(0, 2);
+  const EN = LANG === 'en';
+  const PT = LANG === 'pt';
+  if (EN || PT) PROJETS.forEach((p) => Object.assign(p, p[LANG]));
 
-  const CATEGORIES = EN ? {
+  const CATEGORIES = PT ? {
+    hotellerie: 'Hotelaria',
+    restauration: 'Restauração',
+    immobilier: 'Imobiliário de prestígio',
+  } : EN ? {
     hotellerie: 'Hospitality',
     restauration: 'Restaurants',
     immobilier: 'Luxury real estate',
@@ -149,7 +164,14 @@
     restauration: 'Restauration',
     immobilier: 'Immobilier de prestige',
   };
-  const T = EN ? {
+  const T = PT ? {
+    ouvrir: 'Abrir o livro: ',
+    alt: 'Projeto PHB70: ',
+    couverture: 'Capa',
+    fin: 'Fim',
+    page: 'Página',
+    pages: 'Páginas',
+  } : EN ? {
     ouvrir: 'Open the book: ',
     alt: 'PHB70 project: ',
     couverture: 'Cover',

@@ -5,7 +5,7 @@
   // demande, details, caracteristiques, planche, texture, projet : plus affichés pour l'instant (gardés pour plus tard)
   // nuancier : matériaux choisis par le client (pastilles)
   // texte : court paragraphe de présentation
-  // en : textes de la version anglaise du site (nom, secteur, légendes du triptyque, noms du nuancier, texte)
+  // en / pt : textes des versions anglaise et portugaise du site (nom, secteur, légendes du triptyque, noms du nuancier, texte)
   const PIECES = [
     {
       nom: 'Fauteuil Arceau',
@@ -15,6 +15,13 @@
         legendes: ['The piece', 'Back view', 'The detail'],
         nuancier: ['Ivory nubuck', 'Brushed brass', 'Topstitching thread'],
         texte: 'A frame of brass tubing bent in a single piece, wrapping around the seat and extending into the armrests. Ivory nubuck, double topstitching and rolls held by custom-machined brass rings.',
+      },
+      pt: {
+        nom: 'Cadeirão Arceau',
+        secteur: 'Hotelaria',
+        legendes: ['A peça', 'Vista traseira', 'O detalhe'],
+        nuancier: ['Nobuck marfim', 'Latão escovado', 'Linha de pesponto'],
+        texte: 'Uma estrutura de tubo de latão curvada numa só peça, que envolve o assento e se prolonga nos braços. Nobuck marfim, pesponto duplo e rolos presos por anéis de latão maquinados por medida.',
       },
       projet: 'Projet à confirmer',
       secteur: 'Hôtellerie',
@@ -55,6 +62,13 @@
         nuancier: ['Brushed brass', 'Pearl grey lacquer', 'Brass mesh'],
         texte: 'Clusters of brass tubes, like organ pipes, carry pearl grey lacquered shelves. Boxes of woven brass mesh punctuate the shelving; the sideboard speaks the same language.',
       },
+      pt: {
+        nom: 'Estante Orgue',
+        secteur: 'Residencial',
+        legendes: ['A peça', 'O aparador a condizer', 'O detalhe'],
+        nuancier: ['Latão escovado', 'Lacado cinza-pérola', 'Malha de latão'],
+        texte: 'Feixes de tubos de latão, como tubos de órgão, sustentam prateleiras lacadas a cinza-pérola. Caixas em malha de latão entrançada pontuam a estante; o aparador fala a mesma linguagem.',
+      },
       projet: 'Projet à confirmer',
       secteur: 'Résidentiel',
       image: '/assets/sur-mesure/bibliotheque-orgue/vue-face.jpg',
@@ -92,6 +106,13 @@
         nuancier: ['Speckled aubergine lacquer', 'Patinated bronze', 'Black lacquered top'],
         texte: 'A dark case in speckled lacquer, crossed by two bronze gestures. Each handle starts under the top, folds back and runs down to the floor to become the leg: the piece seems to float.',
       },
+      pt: {
+        nom: 'Aparador Envol',
+        secteur: 'Residencial',
+        legendes: ['A peça', 'O puxador-pé', 'O detalhe'],
+        nuancier: ['Lacado beringela salpicado', 'Bronze patinado', 'Tampo lacado a preto'],
+        texte: 'Um corpo escuro em lacado salpicado, atravessado por dois gestos de bronze. Cada puxador nasce sob o tampo, dobra-se e desce até ao chão para se tornar pé: a peça parece flutuar.',
+      },
       projet: 'Projet à confirmer',
       secteur: 'Résidentiel',
       image: '/assets/sur-mesure/buffet-envol/vue-face.jpg',
@@ -127,6 +148,13 @@
         legendes: ['The piece', 'The detail', 'The legs'],
         nuancier: ['Midnight blue lacquer', 'Sky blue speckle', 'Lavender lacquer sides', 'Patinated bronze'],
         texte: 'Two midnight blue lacquered doors, painted with a pattern of speckled circles and diamonds. The bronze handles cross like an hourglass, then run down to the floor to carry the wardrobe.',
+      },
+      pt: {
+        nom: 'Roupeiro Sablier',
+        secteur: 'Residencial',
+        legendes: ['A peça', 'O detalhe', 'Os pés'],
+        nuancier: ['Lacado azul-noite', 'Salpicado azul-céu', 'Laterais lacadas a lavanda', 'Bronze patinado'],
+        texte: 'Duas portas lacadas a azul-noite, pintadas com um padrão de círculos e losangos salpicados. Os puxadores de bronze cruzam-se como uma ampulheta e descem até ao chão para sustentar o roupeiro.',
       },
       projet: 'Projet à confirmer',
       secteur: 'Résidentiel',
@@ -165,6 +193,13 @@
         nuancier: ['Solid walnut', 'Solid oak', 'Satin oil'],
         texte: 'A rounded base in solid wood, split by an arched opening, carrying a round top in a single gesture. Available in walnut or oak, with an oiled finish.',
       },
+      pt: {
+        nom: 'Mesa de apoio Oco',
+        secteur: 'Restauração',
+        legendes: ['A peça', 'O detalhe', 'O tampo'],
+        nuancier: ['Nogueira maciça', 'Carvalho maciço', 'Óleo acetinado'],
+        texte: 'Uma base arredondada em madeira maciça, rasgada por uma abertura em arco, que sustenta um tampo redondo num só gesto. Disponível em nogueira ou carvalho, com acabamento a óleo.',
+      },
       projet: 'Luteca',
       secteur: 'Restauration',
       image: '/assets/sur-mesure/table-oco/vue-face.jpg',
@@ -200,6 +235,13 @@
         legendes: ['The piece', 'Back view', 'The detail'],
         nuancier: ['Terracotta velvet', 'Matt black lacquer', 'Tone-on-tone piping'],
         texte: 'A high back with cut-away wings that embraces without enclosing, upholstered in terracotta velvet and outlined with piping. Fluted sabre legs in black lacquer, with carved blocks at the corners of the seat rail.',
+      },
+      pt: {
+        nom: 'Cadeira Terracotta',
+        secteur: 'Restauração',
+        legendes: ['A peça', 'Vista traseira', 'O detalhe'],
+        nuancier: ['Veludo terracota', 'Lacado preto mate', 'Debrum tom sobre tom'],
+        texte: 'Um encosto alto com abas recortadas que envolve sem fechar, estofado em veludo terracota e contornado por um debrum. Pés em sabre canelados lacados a preto, com blocos esculpidos nos cantos da cinta.',
       },
       projet: 'Projet à confirmer',
       secteur: 'Restauration', // À CONFIRMER
@@ -383,16 +425,19 @@
     },
   ];
 
-  // Version anglaise du site (/en/) : on remplace les textes par ceux du champ "en"
-  const EN = document.documentElement.lang === 'en';
-  if (EN) {
+  // Versions anglaise (/en/) et portugaise (/pt/) : on remplace les textes par ceux du champ "en" ou "pt"
+  const LANG = document.documentElement.lang.slice(0, 2);
+  const EN = LANG === 'en';
+  const PT = LANG === 'pt';
+  if (EN || PT) {
     PIECES.forEach((p) => {
-      if (!p.en) return;
-      p.nom = p.en.nom;
-      p.secteur = p.en.secteur;
-      p.texte = p.en.texte;
-      (p.triptyque || []).forEach((t, i) => { t.legende = p.en.legendes[i]; });
-      p.nuancier.forEach((n, i) => { n.nom = p.en.nuancier[i]; });
+      const tr = p[LANG];
+      if (!tr) return;
+      p.nom = tr.nom;
+      p.secteur = tr.secteur;
+      p.texte = tr.texte;
+      (p.triptyque || []).forEach((t, i) => { t.legende = tr.legendes[i]; });
+      p.nuancier.forEach((n, i) => { n.nom = tr.nuancier[i]; });
     });
   }
 
@@ -401,7 +446,7 @@
 
   // Pastilles des matériaux
   const swatchesHTML = (p) => `
-    <ul class="sm-swatches" aria-label="${EN ? 'Selected materials' : 'Matériaux choisis'}">
+    <ul class="sm-swatches" aria-label="${PT ? 'Materiais escolhidos' : EN ? 'Selected materials' : 'Matériaux choisis'}">
       ${p.nuancier.map((n) => `<li><span class="sm-swatches__chip" style="background:${esc(n.couleur)}"></span>${esc(n.nom)}</li>`).join('')}
     </ul>`;
 
@@ -410,7 +455,7 @@
   const triptyques = document.getElementById('view-triptyque');
   const tripFig = (p, t) => `
           <figure class="sm-trip__fig">
-            <img src="${esc(t.src)}" alt="${esc(p.nom)}${EN ? ': ' : ' : '}${esc(t.legende)}" loading="lazy">
+            <img src="${esc(t.src)}" alt="${esc(p.nom)}${EN || PT ? ': ' : ' : '}${esc(t.legende)}" loading="lazy">
           </figure>`;
   triptyques.innerHTML = PIECES.filter((p) => p.triptyque).map((p) => {
     const i = PIECES.indexOf(p);
@@ -424,7 +469,7 @@
       </div>
       <div class="sm-trip__text">
         <div>
-          <p class="sm-eyebrow">${EN ? 'Piece' : 'Pièce'} ${num(i)} · ${esc(p.secteur)}</p>
+          <p class="sm-eyebrow">${PT ? 'Peça' : EN ? 'Piece' : 'Pièce'} ${num(i)} · ${esc(p.secteur)}</p>
           <h2 class="sm-title">${esc(p.nom)}</h2>
         </div>
         <div>

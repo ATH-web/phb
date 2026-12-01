@@ -37,9 +37,9 @@ window.scrollTo(0, 0);
 
   // ===== Menu mobile : bouton 3 barres qui ouvre le menu en plein écran =====
   const nav = header.querySelector('.header__nav');
-  const EN = document.documentElement.lang === 'en';
-  const LABEL_OPEN = EN ? 'Open menu' : 'Ouvrir le menu';
-  const LABEL_CLOSE = EN ? 'Close menu' : 'Fermer le menu';
+  const LANG = document.documentElement.lang.slice(0, 2);
+  const LABEL_OPEN = { en: 'Open menu', pt: 'Abrir o menu' }[LANG] || 'Ouvrir le menu';
+  const LABEL_CLOSE = { en: 'Close menu', pt: 'Fechar o menu' }[LANG] || 'Fermer le menu';
   const burger = document.createElement('button');
   burger.type = 'button';
   burger.className = 'header__burger';

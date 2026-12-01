@@ -10,8 +10,16 @@
   // Le texte d'aide du message s'adapte au type de projet choisi
   const type = document.getElementById('contact-type');
   const message = document.getElementById('contact-message');
-  const EN = document.documentElement.lang === 'en';
-  const AIDES = EN ? {
+  const LANG = document.documentElement.lang.slice(0, 2);
+  const EN = LANG === 'en';
+  const PT = LANG === 'pt';
+  const AIDES = PT ? {
+    hotellerie: 'Número de quartos, calendário de abertura, âmbito previsto, nível de acabamento pretendido…',
+    restauration: 'Número de lugares, data de abertura, peças previstas (mesas, assentos, bar…), ambiente pretendido…',
+    immobilier: 'Área, divisões a mobilar, materiais pretendidos, calendário da obra…',
+    particulier: 'A peça que imagina, as suas dimensões, os seus materiais e acabamentos preferidos…',
+    autre: 'Fale-nos do seu espaço, das suas ideias e do seu calendário…',
+  } : EN ? {
     hotellerie: 'Number of keys, opening schedule, intended scope, level of finish…',
     restauration: 'Number of covers, opening date, pieces needed (tables, seating, bar…), desired atmosphere…',
     immobilier: 'Floor area, rooms to furnish, preferred materials, construction schedule…',
@@ -24,7 +32,13 @@
     particulier: 'La pièce que vous imaginez, ses dimensions, vos matériaux et finitions préférés…',
     autre: 'Parlez-nous de votre lieu, de vos envies et de votre calendrier…',
   };
-  const MSG = EN ? {
+  const MSG = PT ? {
+    requis: 'Preencha os campos obrigatórios.',
+    nonRelie: 'O formulário ainda não está ligado a um endereço de e-mail: a sua mensagem não foi enviada. Entretanto, ligue-nos.',
+    envoi: 'A enviar…',
+    succes: 'Obrigado, o seu pedido foi enviado. Responderemos no prazo de 48 horas.',
+    echec: 'O envio falhou. Tente novamente ou ligue-nos diretamente.',
+  } : EN ? {
     requis: 'Please fill in the required fields.',
     nonRelie: 'The form is not connected to an e-mail address yet: your message was not sent. Please call us in the meantime.',
     envoi: 'Sending…',
@@ -72,7 +86,7 @@
     status.className = 'contact-form__status';
     try {
       const donnees = Object.fromEntries(new FormData(form).entries());
-      donnees.langue = EN ? 'en' : 'fr'; // pour savoir dans quelle langue répondre
+      donnees.langue = LANG === 'en' || LANG === 'pt' ? LANG : 'fr'; // pour savoir dans quelle langue répondre
       const res = await fetch(ENDPOINT, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },

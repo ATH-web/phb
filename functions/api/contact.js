@@ -62,7 +62,7 @@ export async function onRequestPost({ request, env }) {
   const telephone = champ('telephone');
   const message = champ('message');
   const type = TYPES[champ('type')] || '';
-  const langue = champ('langue') === 'en' ? 'Anglais (version anglaise du site)' : '';
+  const langue = { en: 'Anglais (version anglaise du site)', pt: 'Portugais (version portugaise du site)' }[champ('langue')] || '';
   const consentement = data.consentement === true || champ('consentement') !== '';
 
   const erreurs = [];
